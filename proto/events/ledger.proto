@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package events.ledger.v1;
+
+option go_package = "github.com/banking/proto/events/ledger/v1;ledgerv1";
+
+import "google/protobuf/timestamp.proto";
+import "events/account.proto";
+import "events/transaction.proto";
+
+// LedgerEntryAppended event is published when a new entry is added to the ledger
+// This is the MOST CRITICAL event in the system - it represents immutable financial truth
+message LedgerEntryAppended {
+  string entry_id = 1;
+  string account_id = 2;
+  string transaction_id = 3;
+  EntryType entry_type = 4;
+  events.transaction.v1.Money amount = 5;
+  
+  // balance_after is a snapshot for performance optimization
+  // The true balance is always calculated by summing all entries
+  string balance_after = 6;
+  
+  string idempotency_key = 7;
+  map<string, string> metadata = 8;
+  google.protobuf.Timestamp created_at = 9;
+  
+  events.account.v1.EventMetadata event_metadata = 10;
+}
+
+// BalanceRecalculated event is published when balance is recalculated from ledger
+// Used for reconciliation and verification
+message BalanceRecalculated {
+  string account_id = 1;
+  string calculated_balance = 2;
+  string previous_balance = 3;
+  int64 entry_count = 4;
+  google.protobuf.Timestamp calculated_at = 5;
+  
+  events.account.v1.EventMetadata event_metadata = 6;
+}
+
+// LedgerReconciled event is published after reconciliation process
+message LedgerReconciled {
+  string account_id = 1;
+  string ledger_balance = 2;
+  string projected_balance = 3;
+  bool is_balanced = 4;
+  string discrepancy = 5;
+  google.protobuf.Timestamp reconciled_at = 6;
+  
+  events.account.v1.EventMetadata event_metadata = 7;
+}
+
+enum EntryType {
+  ENTRY_TYPE_UNSPECIFIED = 0;
+  ENTRY_TYPE_DEBIT = 1;   // Decreases balance (withdrawal, transfer out)
+  ENTRY_TYPE_CREDIT = 2;  // Increases balance (deposit, transfer in)
+}

@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'banking-local'
+    environment: 'development'
+
+scrape_configs:
+  # Account Service
+  - job_name: 'account-service'
+    static_configs:
+      - targets: ['account-service:8081']
+    metrics_path: '/metrics'
+    
+  # Transaction Service
+  - job_name: 'transaction-service'
+    static_configs:
+      - targets: ['transaction-service:8082']
+    metrics_path: '/metrics'
+    
+  # Ledger Service
+  - job_name: 'ledger-service'
+    static_configs:
+      - targets: ['ledger-service:8083']
+    metrics_path: '/metrics'
+    
+  # Balance Projection Service
+  - job_name: 'balance-projection-service'
+    static_configs:
+      - targets: ['balance-projection-service:8084']
+    metrics_path: '/metrics'
+    
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

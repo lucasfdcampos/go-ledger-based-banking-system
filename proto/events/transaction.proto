@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package events.transaction.v1;
+
+option go_package = "github.com/banking/proto/events/transaction/v1;transactionv1";
+
+import "google/protobuf/timestamp.proto";
+import "events/account.proto";
+
+// TransactionRequested event is published when a transaction is initiated
+message TransactionRequested {
+  string transaction_id = 1;
+  string from_account_id = 2;
+  string to_account_id = 3;
+  Money amount = 4;
+  TransactionType transaction_type = 5;
+  string idempotency_key = 6;
+  map<string, string> metadata = 7;
+  google.protobuf.Timestamp requested_at = 8;
+  
+  events.account.v1.EventMetadata event_metadata = 9;
+}
+
+// TransactionCompleted event is published when a transaction succeeds
+message TransactionCompleted {
+  string transaction_id = 1;
+  string from_account_id = 2;
+  string to_account_id = 3;
+  Money amount = 4;
+  TransactionType transaction_type = 5;
+  google.protobuf.Timestamp completed_at = 6;
+  
+  events.account.v1.EventMetadata event_metadata = 7;
+}
+
+// TransactionFailed event is published when a transaction fails
+message TransactionFailed {
+  string transaction_id = 1;
+  string from_account_id = 2;
+  string to_account_id = 3;
+  Money amount = 4;
+  TransactionType transaction_type = 5;
+  FailureReason failure_reason = 6;
+  string error_message = 7;
+  google.protobuf.Timestamp failed_at = 8;
+  
+  events.account.v1.EventMetadata event_metadata = 9;
+}
+
+// TransactionReversed event is published when a transaction is reversed
+message TransactionReversed {
+  string original_transaction_id = 1;
+  string reversal_transaction_id = 2;
+  string reason = 3;
+  google.protobuf.Timestamp reversed_at = 4;
+  
+  events.account.v1.EventMetadata event_metadata = 5;
+}
+
+enum TransactionType {
+  TRANSACTION_TYPE_UNSPECIFIED = 0;
+  TRANSACTION_TYPE_TRANSFER = 1;
+  TRANSACTION_TYPE_DEPOSIT = 2;
+  TRANSACTION_TYPE_WITHDRAWAL = 3;
+}
+
+enum FailureReason {
+  FAILURE_REASON_UNSPECIFIED = 0;
+  FAILURE_REASON_INSUFFICIENT_FUNDS = 1;
+  FAILURE_REASON_ACCOUNT_NOT_FOUND = 2;
+  FAILURE_REASON_ACCOUNT_FROZEN = 3;
+  FAILURE_REASON_ACCOUNT_CLOSED = 4;
+  FAILURE_REASON_INVALID_AMOUNT = 5;
+  FAILURE_REASON_CURRENCY_MISMATCH = 6;
+  FAILURE_REASON_DUPLICATE_TRANSACTION = 7;
+  FAILURE_REASON_SYSTEM_ERROR = 8;
+}
+
+message Money {
+  string amount = 1;  // Decimal as string to avoid precision loss
+  string currency = 2;
+}

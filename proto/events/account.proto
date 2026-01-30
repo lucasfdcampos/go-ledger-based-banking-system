@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package events.account.v1;
+
+option go_package = "github.com/banking/proto/events/account/v1;accountv1";
+
+import "google/protobuf/timestamp.proto";
+
+// AccountCreated event is published when a new account is created
+message AccountCreated {
+  string account_id = 1;
+  string account_number = 2;
+  string customer_id = 3;
+  AccountType account_type = 4;
+  string currency = 5;
+  AccountStatus status = 6;
+  google.protobuf.Timestamp created_at = 7;
+  
+  // Metadata for tracing and correlation
+  EventMetadata metadata = 8;
+}
+
+// AccountStatusChanged event is published when account status changes
+message AccountStatusChanged {
+  string account_id = 1;
+  AccountStatus old_status = 2;
+  AccountStatus new_status = 3;
+  string reason = 4;
+  google.protobuf.Timestamp changed_at = 5;
+  
+  EventMetadata metadata = 6;
+}
+
+// AccountClosed event is published when an account is closed
+message AccountClosed {
+  string account_id = 1;
+  string reason = 2;
+  google.protobuf.Timestamp closed_at = 3;
+  
+  EventMetadata metadata = 4;
+}
+
+enum AccountType {
+  ACCOUNT_TYPE_UNSPECIFIED = 0;
+  ACCOUNT_TYPE_CHECKING = 1;
+  ACCOUNT_TYPE_SAVINGS = 2;
+}
+
+enum AccountStatus {
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  ACCOUNT_STATUS_ACTIVE = 1;
+  ACCOUNT_STATUS_FROZEN = 2;
+  ACCOUNT_STATUS_CLOSED = 3;
+}
+
+// EventMetadata contains tracing and correlation information
+message EventMetadata {
+  string event_id = 1;
+  string correlation_id = 2;
+  string causation_id = 3;
+  string trace_id = 4;
+  string span_id = 5;
+  string user_id = 6;
+  google.protobuf.Timestamp timestamp = 7;
+  int32 version = 8;
+}
